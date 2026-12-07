@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>奶油味的表白 · cqr & elvis</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#fef7e9;font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+     display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
+
+.game-wrapper{position:relative;width:100%;max-width:480px;height:100vh;max-height:800px;
+  background:#fff9f0;border-radius:48px 48px 0 0;
+  box-shadow:0 20px 40px rgba(255,209,171,.3),inset 0 0 0 6px #fff2e0;
+  overflow:hidden;display:flex;flex-direction:column;border:2px solid #ffe6cc}
+
+.cream-bg{position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,#fff3e6 0%,#ffe8d4 80%);z-index:0}
+.cream-bg::before{content:'';position:absolute;top:-50px;left:-50px;width:200px;height:200px;
+  background:rgba(255,245,235,.7);border-radius:50%;filter:blur(40px)}
+.cream-bg::after{content:'';position:absolute;bottom:-30px;right:-30px;width:250px;height:250px;
+  background:rgba(255,237,220,.6);border-radius:50%;filter:blur(50px)}
+
+.floating-hearts{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.heart-particle{position:absolute;color:#ffb3c6;font-size:22px;opacity:.5;animation:floatUp 12s infinite linear}
+@keyframes floatUp{0%{transform:translateY(100vh) rotate(0);opacity:.1}50%{opacity:.6}100%{transform:translateY(-100px) rotate(360deg);opacity:0}}
+
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:30px 24px;z-index:10;opacity:0;pointer-events:none;transform:scale(.97);
+  transition:opacity 1s ease,transform 1s ease}
+.screen.active{opacity:1;pointer-events:auto;transform:scale(1)}
+
+.btn-cream{background:#ffe0b5;color:#8b5e3c;border:none;border-radius:100px;padding:16px 40px;
+  font-size:20px;font-weight:700;letter-spacing:2px;box-shadow:0 8px 0 #d4a373,0 12px 20px rgba(212,163,115,.3);
+  cursor:pointer;transition:all .15s ease;font-family:inherit;margin-top:20px;border:2px solid #ffedcc}
+.btn-cream:active{transform:translateY(6px);box-shadow:0 2px 0 #d4a373,0 8px 12px rgba(212,163,115,.3)}
+
+.title-cream{font-size:32px;font-weight:800;color:#a67c52;text-align:center;line-height:1.4;
+  text-shadow:3px 3px 0 #ffe8d4;margin-bottom:10px}
+.sub-cream{font-size:18px;color:#b5835a;text-align:center;line-height:1.6;font-weight:500}
+.big-heart{font-size:100px;animation:beat 1.6s infinite;filter:drop-shadow(0 10px 20px rgba(255,107,129,.3));margin-bottom:10px}
+@keyframes beat{0%,100%{transform:scale(1)}30%{transform:scale(1.12)}60%{transform:scale(.96)}}
+
+/* 场景 */
+.stage{position:relative;width:100%;height:100%;overflow:hidden}
+.sky{position:absolute;inset:0;background:linear-gradient(180deg,#ffe8d4 0%,#fff3e6 45%,#f5d6b8 70%,#e8c9a8 100%);z-index:0}
+.street-persp{position:absolute;bottom:0;left:0;width:100%;height:55%;z-index:1;background:linear-gradient(180deg,#f5d6b8 0%,#e8c9a8 100%);clip-path:polygon(0 100%,100% 100%,85% 0,15% 0)}
+.street-persp::before{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:70%;height:100%;background:linear-gradient(180deg,rgba(255,245,235,.3),transparent)}
+.street-line{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:6px;height:50%;background:repeating-linear-gradient(180deg,#d4a373 0 30px,transparent 30px 60px);opacity:.4;z-index:2}
+
+/* 房子 */
+.house-bg{position:absolute;bottom:100px;left:50%;transform:translateX(-50%) scale(0);width:160px;height:160px;z-index:3;opacity:0;transition:all 1.2s cubic-bezier(.34,1.56,.64,1)}
+.house-bg.show{transform:translateX(-50%) scale(1);opacity:1}
+.house-body{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:140px;height:100px;background:linear-gradient(180deg,#ffe0b5,#d4a373);border-radius:8px;box-shadow:0 10px 30px rgba(139,94,60,.2)}
+.house-roof{position:absolute;top:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left:80px solid transparent;border-right:80px solid transparent;border-bottom:70px solid #e892a8}
+.house-door{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:36px;height:56px;background:#8b5e3c;border-radius:18px 18px 0 0}
+.house-window{position:absolute;bottom:50px;width:24px;height:24px;background:#fff8a0;border-radius:4px;box-shadow:0 0 12px #ffe066,0 0 24px rgba(255,224,102,.5)}
+.house-window.left{left:20px}
+.house-window.right{right:20px}
+.house-window.on{animation:windowGlow 2s infinite alternate}
+@keyframes windowGlow{0%{box-shadow:0 0 8px #ffe066}100%{box-shadow:0 0 20px #ffe066,0 0 40px rgba(255,224,102,.6)}}
+
+/* 角色通用 */
+.character{position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;background:#fff9f0;box-shadow:0 8px 20px rgba(139,94,60,.25);
+  transition:left 7s linear,bottom .3s ease,opacity .8s ease}
+
+/* 女孩 cqr */
+.girl-img{width:80px;height:80px;font-size:48px;border:4px solid #ffb3c6;bottom:100px;left:-120px}
+.girl-img.walking{left:45%;bottom:100px}
+.girl-img.bounce{animation:walkBounce .7s infinite alternate}
+@keyframes walkBounce{0%{transform:translateY(0) rotate(-3deg)}100%{transform:translateY(-10px) rotate(3deg)}}
+
+.girl-shadow{position:absolute;bottom:92px;left:-120px;width:60px;height:12px;background:radial-gradient(ellipse,rgba(139,94,60,.3),transparent 70%);border-radius:50%;z-index:4;transition:left 7s linear,opacity 0.5s}
+.girl-shadow.walking{left:calc(45% + 10px)}
+
+/* 泰迪狗 cofy */
+.teddy-body{width:64px;height:64px;font-size:36px;border:4px solid #d4a373;bottom:70px;right:-120px;opacity:0}
+.teddy-body.show{right:12%;opacity:1}
+.teddy-body.bounce{animation:dogBounce 1.2s ease-in-out infinite alternate}
+@keyframes dogBounce{0%{transform:translateY(0) rotate(-6deg)}100%{transform:translateY(-12px) rotate(6deg)}}
+
+.teddy-shadow{position:absolute;bottom:60px;right:-120px;width:50px;height:10px;background:radial-gradient(ellipse,rgba(139,94,60,.25),transparent 70%);border-radius:50%;z-index:4;opacity:0;transition:right 1.5s ease,opacity .8s}
+.teddy-shadow.show{right:calc(12% + 10px);opacity:1}
+
+/* 牵手组合 */
+.couple-walk{position:absolute;bottom:100px;left:45%;z-index:6;opacity:0;display:flex;align-items:flex-end;gap:8px;transition:opacity .8s;transition-delay:.3s}
+.couple-walk.show{opacity:1}
+.couple-walk.move-home{animation:moveHome 5s ease-in forwards}
+@keyframes moveHome{0%{left:45%;bottom:100px}100%{left:50%;bottom:100px;transform:translateX(-50%)}}
+.couple-walk .girl-img{position:static;width:60px;height:60px;font-size:36px;border-width:3px;transition:none}
+.couple-walk .teddy-body{position:static;width:50px;height:50px;font-size:28px;border-width:3px;transition:none;opacity:1}
+.couple-walk .walk-bounce{animation:walkBounce .7s infinite alternate}
+
+/* 男主 elvis */
+.kneel-img{width:80px;height:80px;font-size:48px;border:4px solid #a67c52;bottom:100px;left:50%;transform:translateX(-50%) scale(0);opacity:0}
+.kneel-img.show{transform:translateX(-50%) scale(1);opacity:1}
+.kneel-img.kneel{animation:kneelDown 1.2s ease forwards}
+@keyframes kneelDown{0%{transform:translateX(-50%) scale(1)}100%{transform:translateX(-50%) scale(1.1) translateY(15px)}}
+
+.kneel-shadow{position:absolute;bottom:92px;left:50%;transform:translateX(-50%) scale(0);width:70px;height:14px;background:radial-gradient(ellipse,rgba(139,94,60,.35),transparent 70%);border-radius:50%;z-index:4;opacity:0;transition:all .8s}
+.kneel-shadow.show{transform:translateX(-50%) scale(1);opacity:1}
+
+/* 名字标签 */
+.name-tag{position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:#ffb3c6;color:#fff;font-size:12px;font-weight:700;padding:2px 10px;border-radius:20px;white-space:nowrap;box-shadow:0 3px 0 #e892a8;border:2px solid #ffd9e2;opacity:0;transition:opacity 0.5s}
+.character.show .name-tag,.kneel-img.show .name-tag,.girl-img.walking .name-tag{opacity:1}
+.couple-walk .name-tag{top:-16px;font-size:10px;padding:1px 6px}
+.kneel-img .name-tag{background:#a67c52;box-shadow:0 3px 0 #8b5e3c}
+
+/* 戒指光芒 */
+.ring-sparkle{position:absolute;bottom:160px;left:50%;transform:translateX(-50%);font-size:40px;z-index:8;opacity:0;transition:opacity .6s}
+.ring-sparkle.show{opacity:1;animation:sparkle 1.4s infinite alternate}
+@keyframes sparkle{0%{transform:translateX(-50%) scale(.9);filter:drop-shadow(0 0 10px #ffe066)}100%{transform:translateX(-50%) scale(1.2);filter:drop-shadow(0 0 30px #ffb3c6)}}
+
+/* 旁白 */
+.narration{position:absolute;top:10%;left:50%;transform:translateX(-50%) scale(0);background:rgba(255,249,240,.95);padding:12px 26px;border-radius:60px;border:2px solid #ffe6cc;font-size:17px;font-weight:600;color:#8b5e3c;text-align:center;max-width:88%;z-index:20;box-shadow:0 4px 12px rgba(212,163,115,.15);transition:transform .5s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;backdrop-filter:blur(6px)}
+.narration.show{transform:translateX(-50%) scale(1)}
+.narration.hide{transform:translateX(-50%) scale(0);transition:transform .4s ease}
+
+/* 问题 */
+.question-box{background:rgba(255,249,240,.95);padding:24px;border-radius:48px;border:3px solid #ffe6cc;box-shadow:0 12px 0 #f0d5b8,0 20px 40px rgba(212,163,115,.15);text-align:center;max-width:90%;z-index:30;opacity:0;transform:scale(.8);transition:all .7s cubic-bezier(.34,1.56,.64,1)}
+.question-box.show{opacity:1;transform:scale(1)}
+.question-text{font-size:24px;font-weight:800;color:#a67c52;margin-bottom:16px;line-height:1.4}
+.options{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn-option{padding:14px 32px;font-size:20px;font-weight:700;border:none;border-radius:60px;cursor:pointer;font-family:inherit;transition:all .15s ease}
+.btn-yes{background:#ffb3c6;color:#fff;box-shadow:0 6px 0 #e892a8,0 10px 16px rgba(232,146,168,.3);border:2px solid #ffd9e2}
+.btn-yes:active{transform:translateY(4px);box-shadow:0 2px 0 #e892a8,0 6px 10px rgba(232,146,168,.3)}
+.btn-no{background:#fff9f0;color:#b5835a;box-shadow:0 6px 0 #e8c9a8,0 10px 16px rgba(232,201,168,.2);border:2px dashed #e8c9a8}
+.btn-no:active{transform:translateY(4px);box-shadow:0 2px 0 #e8c9a8,0 6px 10px rgba(232,201,168,.2)}
+
+/* 弹窗 */
+.popup{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:#fff9f0;padding:30px 40px;border-radius:60px;border:4px solid #ffb3c6;box-shadow:0 20px 60px rgba(255,107,129,.3);z-index:999;text-align:center;font-size:26px;font-weight:800;color:#e892a8;transition:transform .4s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;font-family:inherit}
+.popup.show{transform:translate(-50%,-50%) scale(1)}
+
+/* 戒指场景 */
+.ring-scene{display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transform:scale(.8);transition:all .8s cubic-bezier(.34,1.56,.64,1)}
+.ring-scene.show{opacity:1;transform:scale(1)}
+.ring{font-size:120px;animation:ringFloat 2.5s ease-in-out infinite alternate;filter:drop-shadow(0 10px 20px rgba(212,163,115,.4));transition:transform .6s ease}
+@keyframes ringFloat{0%{transform:translateY(0) rotate(-5deg)}100%{transform:translateY(-15px) rotate(5deg)}}
+.ring.on-finger{animation:ringOnFinger 1.2s ease forwards}
+@keyframes ringOnFinger{0%{transform:scale(1) rotate(0)}50%{transform:scale(1.3) rotate(10deg)}100%{transform:scale(1.1) rotate(0)}}
+
+/* 拥抱 */
+.hug-scene{display:flex;align-items:center;justify-content:center;gap:4px;font-size:70px;animation:hugPulse 2s infinite alternate;opacity:0;transform:scale(.8);transition:all .8s cubic-bezier(.34,1.56,.64,1)}
+.hug-scene.show{opacity:1;transform:scale(1)}
+@keyframes hugPulse{0%{transform:scale(1)}100%{transform:scale(1.08)}}
+
+/* The End */
+.the-end{font-size:48px;font-weight:900;color:#a67c52;text-align:center;letter-spacing:4px;text-shadow:4px 4px 0 #ffe8d4,8px 8px 0 rgba(255,179,198,.3);animation:endGlow 2.5s infinite alternate;opacity:0;transform:scale(.8);transition:all 1s cubic-bezier(.34,1.56,.64,1)}
+.the-end.show{opacity:1;transform:scale(1)}
+@keyframes endGlow{0%{opacity:.8;transform:scale(.98)}100%{opacity:1;transform:scale(1.02)}}
+
+.confetti-heart{position:absolute;font-size:20px;pointer-events:none;z-index:100;animation:confettiFall 2s ease-out forwards}
+@keyframes confettiFall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(200px) rotate(360deg)}}
+
+.next-btn{position:absolute;bottom:40px;left:50%;transform:translateX(-50%) scale(0);padding:12px 32px;background:#ffe0b5;color:#8b5e3c;border:none;border-radius:60px;font-size:16px;font-weight:700;box-shadow:0 6px 0 #d4a373;cursor:pointer;font-family:inherit;z-index:50;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.next-btn.show{transform:translateX(-50%) scale(1)}
+.next-btn:active{transform:translateX(-50%) scale(1) translateY(4px);box-shadow:0 2px 0 #d4a373}
+
+@media (max-width:480px){
+  .title-cream{font-size:26px}.big-heart{font-size:80px}
+  .girl-img{width:64px;height:64px;font-size:38px}.teddy-body{width:52px;height:52px;font-size:30px}
+  .kneel-img{width:64px;height:64px;font-size:38px}.question-text{font-size:20px}
+  .btn-option{padding:12px 24px;font-size:18px}.the-end{font-size:36px}
+  .ring{font-size:90px}.narration{font-size:14px;padding:10px 18px}
+}
+</style>
+</head>
+<body>
+<div class="game-wrapper">
+  <div class="cream-bg"></div>
+  <div class="floating-hearts" id="floatingHearts"></div>
+
+  <div class="screen active" id="screen-start">
+    <div class="big-heart">❤️</div>
+    <div class="title-cream">嘿，cqr</div>
+    <div class="sub-cream" style="margin-bottom:8px;">有份惊喜想给你～</div>
+    <div style="font-size:40px;margin:10px 0;">🎁</div>
+    <button class="btn-cream" id="startBtn">开始</button>
+  </div>
+
+  <div class="screen" id="screen-story">
+    <div class="stage">
+      <div class="sky"></div>
+      <div class="street-persp"></div>
+      <div class="street-line"></div>
+
+      <div class="house-bg" id="houseBg">
+        <div class="house-roof"></div>
+        <div class="house-body">
+          <div class="house-window left" id="winL"></div>
+          <div class="house-window right" id="winR"></div>
+          <div class="house-door"></div>
+        </div>
+      </div>
+
+      <!-- 女孩 cqr -->
+      <div class="character girl-img" id="girl">
+        <span class="name-tag">cqr</span>
+        👧🏻
+      </div>
+      <div class="girl-shadow" id="girlShadow"></div>
+
+      <!-- 泰迪狗 cofy -->
+      <div class="character teddy-body" id="teddy">
+        <span class="name-tag" style="background:#d4a373; box-shadow:0 3px 0 #8b5e3c;">cofy</span>
+        🐩
+      </div>
+      <div class="teddy-shadow" id="teddyShadow"></div>
+
+      <!-- 牵手组合 -->
+      <div class="couple-walk" id="coupleWalk">
+        <div class="character girl-img">
+          <span class="name-tag">cqr</span>
+          👧🏻
+        </div>
+        <div class="character teddy-body">
+          <span class="name-tag" style="background:#d4a373; box-shadow:0 3px 0 #8b5e3c;">cofy</span>
+          🐩
+        </div>
+      </div>
+
+      <!-- 男主 elvis -->
+      <div class="character kneel-img" id="kneelMan">
+        <span class="name-tag">elvis</span>
+        🤵🏻
+      </div>
+      <div class="kneel-shadow" id="kneelShadow"></div>
+
+      <div class="ring-sparkle" id="ringSparkle">💍</div>
+      <div class="narration" id="narration"></div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-question">
+    <div class="question-box" id="questionBox">
+      <div class="question-text">你还愿意一直陪我吗？</div>
+      <div class="options">
+        <button class="btn-option btn-yes" id="yesBtn">愿意</button>
+        <button class="btn-option btn-no" id="noBtn">不愿意</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-ring">
+    <div class="ring-scene" id="ringScene">
+      <div style="font-size:50px;">🤵🏻👰🏻‍♀️</div>
+      <div class="ring" id="ringEmoji">💍</div>
+      <div class="sub-cream" id="ringText" style="margin-top:8px;">戒指轻轻戴上手指…</div>
+    </div>
+    <button class="next-btn" id="nextRing">👉 继续</button>
+  </div>
+
+  <div class="screen" id="screen-hug">
+    <div class="hug-scene" id="hugScene">🤵🏻👩🏻‍🤝‍👨🏻</div>
+    <div class="sub-cream" style="margin-top:20px;">两人紧紧拥抱在一起 ❤️</div>
+    <button class="next-btn" id="nextHug">👉 继续</button>
+  </div>
+
+  <div class="screen" id="screen-end">
+    <div class="the-end" id="theEnd">The End</div>
+    <div style="font-size:40px;margin-top:20px;">💕</div>
+    <div class="sub-cream" style="margin-top:12px;">cqr & elvis 的故事还在继续…</div>
+  </div>
+
+  <div class="popup" id="popup">我非要跟你在一起啊🤪</div>
+</div>
+
+<script>
+(function(){
+  const heartsContainer = document.getElementById('floatingHearts');
+  const heartEmojis = ['❤️','💕','💖','💗','💓','💝','🤍','🍦','🧁'];
+  for(let i=0;i<15;i++){
+    const h=document.createElement('div');
+    h.className='heart-particle';
+    h.textContent=heartEmojis[Math.floor(Math.random()*heartEmojis.length)];
+    h.style.left=Math.random()*100+'%';
+    h.style.fontSize=(Math.random()*18+14)+'px';
+    h.style.animationDelay=Math.random()*12+'s';
+    h.style.animationDuration=(Math.random()*8+10)+'s';
+    heartsContainer.appendChild(h);
+  }
+
+  const startBtn=document.getElementById('startBtn');
+  const girl=document.getElementById('girl');
+  const girlShadow=document.getElementById('girlShadow');
+  const teddy=document.getElementById('teddy');
+  const teddyShadow=document.getElementById('teddyShadow');
+  const coupleWalk=document.getElementById('coupleWalk');
+  const kneelMan=document.getElementById('kneelMan');
+  const kneelShadow=document.getElementById('kneelShadow');
+  const ringSparkle=document.getElementById('ringSparkle');
+  const houseBg=document.getElementById('houseBg');
+  const winL=document.getElementById('winL');
+  const winR=document.getElementById('winR');
+  const narration=document.getElementById('narration');
+  const questionBox=document.getElementById('questionBox');
+  const yesBtn=document.getElementById('yesBtn');
+  const noBtn=document.getElementById('noBtn');
+  const popup=document.getElementById('popup');
+  const ringScene=document.getElementById('ringScene');
+  const ringEmoji=document.getElementById('ringEmoji');
+  const ringText=document.getElementById('ringText');
+  const nextRing=document.getElementById('nextRing');
+  const hugScene=document.getElementById('hugScene');
+  const nextHug=document.getElementById('nextHug');
+  const theEnd=document.getElementById('theEnd');
+
+  function showScreen(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+  function say(text,duration=2800){
+    narration.textContent=text;
+    narration.classList.add('show');
+    narration.classList.remove('hide');
+    if(duration>0){
+      setTimeout(()=>{
+        narration.classList.remove('show');
+        narration.classList.add('hide');
+      },duration);
+    }
+  }
+  function createHeartConfetti(count=15){
+    const wrapper=document.querySelector('.game-wrapper');
+    const emojis=['❤️','💕','💖','💗','💓','💝','✨','🌸','🧁'];
+    for(let i=0;i<count;i++){
+      const h=document.createElement('div');
+      h.className='confetti-heart';
+      h.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+      h.style.left=(Math.random()*80+10)+'%';
+      h.style.top=(Math.random()*40+20)+'%';
+      h.style.fontSize=(Math.random()*20+16)+'px';
+      h.style.animationDelay=(Math.random()*0.8)+'s';
+      wrapper.appendChild(h);
+      setTimeout(()=>{if(h.parentNode)h.remove();},2500);
+    }
+  }
+
+  /* ========== 故事时间轴 ========== */
+  let storyStarted=false;
+  function startStory(){
+    if(storyStarted) return;
+    storyStarted=true;
+
+    say('cqr 开开心心地穿过每一条街…', 4200);
+
+    setTimeout(()=>{
+      girl.classList.add('walking','bounce');
+      girlShadow.classList.add('walking');
+    },500);
+
+    setTimeout(()=>{
+      girl.classList.remove('bounce');
+      girl.style.left='35%';
+      girl.style.opacity='0';
+      girlShadow.style.opacity='0';
+      teddy.classList.add('show','bounce'
